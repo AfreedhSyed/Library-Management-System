@@ -44,6 +44,10 @@ public class Book {
     @Column(name = "available_copies", nullable = false)
     private Integer availableCopies;
 
+    // A new field to hold the image URL
+    @Column(name = "image_url")
+    private String imageUrl;
+
     // IMPORTANT: Re-enabling the Many-to-Many relationship with Genre
     @ManyToMany(fetch = FetchType.LAZY) // Use LAZY fetching to avoid loading all genres immediately
     @JoinTable(

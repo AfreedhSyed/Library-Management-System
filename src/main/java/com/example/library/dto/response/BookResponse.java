@@ -14,5 +14,6 @@ public class BookResponse {
     private String description;
     private Integer totalCopies;
     private Integer availableCopies;
+    private String imageUrl;
     private Set<GenreResponse> genres; // Nested DTO for genres
 }

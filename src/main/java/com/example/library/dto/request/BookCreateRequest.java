@@ -44,6 +44,9 @@ public class BookCreateRequest {
     @Min(value = 1, message = "Total copies must be at least 1 for a new book") // New book must have at least 1 copy
     private Integer totalCopies;
 
+    @Size(max = 2000, message = "Image URL cannot exceed 2000 characters") // Validation for the image URL
+    private String imageUrl; // New field for the book cover image URL
+
     // For Many-to-Many relationship with Genre:
     // This DTO accepts a Set of Genre IDs. The service layer will fetch the actual Genre entities.
     private Set<Long> genreIds; // Optional: can be null if no genres are associated during creation

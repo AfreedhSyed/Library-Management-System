@@ -5,6 +5,8 @@ import jakarta.validation.constraints.NotNull;
 import jakarta.validation.constraints.Min;
 import jakarta.validation.constraints.Size;
 import lombok.Data;
+import lombok.NoArgsConstructor;
+import lombok.AllArgsConstructor;
 
 import java.util.Set; // Needed for genres
 
@@ -15,6 +17,8 @@ import java.util.Set; // Needed for genres
  * Includes fields for updating total and available copies, and for associating genres.
  */
 @Data // Lombok annotation to automatically generate getters, setters, equals, hashCode, and toString
+@NoArgsConstructor
+@AllArgsConstructor
 public class BookUpdateRequest {
 
     @NotBlank(message = "Title cannot be empty")
@@ -47,6 +51,9 @@ public class BookUpdateRequest {
     @NotNull(message = "Available copies cannot be null")
     @Min(value = 0, message = "Available copies cannot be negative")
     private Integer availableCopies; // Allows direct update for inventory adjustments
+
+    @Size(max = 2000, message = "Image URL cannot exceed 2000 characters")
+    private String imageUrl; // New field for the book cover image URL
 
     // We use a Set of Long (Genre IDs) here. The service layer will fetch the actual Genre entities.
     private Set<Long> genreIds; // Optional: can be null if no genre updates are provided

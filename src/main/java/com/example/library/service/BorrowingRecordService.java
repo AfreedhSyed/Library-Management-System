@@ -1,6 +1,6 @@
 package com.example.library.service;
 
-import com.example.library.dto.response.BorrowingRecordResponse; // NEW: Import BorrowingRecordResponse DTO
+import com.example.library.dto.response.BorrowingRecordResponse;
 import com.example.library.exception.BookUnavailableException;
 import com.example.library.exception.ResourceNotFoundException;
 import com.example.library.model.Book;
@@ -98,6 +98,9 @@ public class BorrowingRecordService {
         newRecord.setBorrowDate(LocalDate.now());
         newRecord.setStatus("BORROWED"); // Set initial status
 
+        // FIX: Set a due date for the new borrowing record to resolve the database constraint violation.
+        newRecord.setDueDate(LocalDate.now().plusDays(5));
+
         BorrowingRecord savedRecord = borrowingRecordRepository.save(newRecord);
         return convertToBorrowingRecordResponse(savedRecord);
     }
@@ -172,6 +175,7 @@ public class BorrowingRecordService {
         dto.setBookId(record.getBook() != null ? record.getBook().getId() : null);
         dto.setBorrowDate(record.getBorrowDate());
         dto.setReturnDate(record.getReturnDate());
+        dto.setDueDate(record.getDueDate());
         dto.setStatus(record.getStatus());
         return dto;
     }

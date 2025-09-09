@@ -1,7 +1,9 @@
 package com.example.library.service;
 
 import com.example.library.model.Book;
+import com.example.library.model.BorrowingRecord;
 import com.example.library.model.Genre;
+import com.example.library.model.Reservation;
 import com.example.library.repository.BookRepository;
 import com.example.library.repository.BorrowingRecordRepository;
 import com.example.library.repository.GenreRepository;
@@ -81,6 +83,7 @@ public class BookService {
         book.setDescription(request.getDescription());
         book.setTotalCopies(request.getTotalCopies());
         book.setAvailableCopies(request.getTotalCopies());
+        book.setImageUrl(request.getImageUrl());
 
         // Handle genres: Fetch managed Genre entities based on IDs from the request DTO
         Set<Genre> managedGenres = getManagedGenresFromIds(request.getGenreIds());
@@ -108,6 +111,7 @@ public class BookService {
         existingBook.setPublisher(request.getPublisher());
         existingBook.setDescription(request.getDescription());
         existingBook.setTotalCopies(request.getTotalCopies());
+        existingBook.setImageUrl(request.getImageUrl());
         existingBook.setAvailableCopies(request.getAvailableCopies()); // Allows direct update for inventory
 
         // Handle updating genres: Fetch managed Genre entities based on IDs from the request DTO
@@ -123,14 +127,19 @@ public class BookService {
         Book bookToDelete = bookRepository.findById(id)
                 .orElseThrow(() -> new ResourceNotFoundException("Book not found with ID: " + id));
 
-        // TODO: Implement business logic to check for active borrowing records and reservations.
-        // You would uncomment these and pass the 'bookToDelete' entity to the repository methods.
-        if (borrowingRecordRepository.findByBookAndIsActiveLoanTrue(bookToDelete).isPresent()) {
-           throw new IllegalStateException("Book with ID " + id + " has active loans and cannot be deleted.");
+        // Check for active borrowing records.
+        // The repository method now returns a List, so you check if it's empty.
+        List<BorrowingRecord> borrowingRecords = borrowingRecordRepository.findByBookAndStatus(bookToDelete, "BORROWED");
+        if (!borrowingRecords.isEmpty()) {
+            throw new IllegalStateException("Book with ID " + id + " has active loans and cannot be deleted.");
         }
-        if (reservationRepository.findByBookAndStatus(bookToDelete, "ACTIVE").isPresent()) {
+
+        // Check for active reservations.
+        // The repository method now returns a List, so you check if it's empty.
+        List<Reservation> reservations = reservationRepository.findByBookAndStatus(bookToDelete, "ACTIVE");
+        if (!reservations.isEmpty()) {
             throw new IllegalStateException("Book with ID " + id + " has active reservations and cannot be deleted.");
-         }
+        }
 
         bookRepository.deleteById(id);
     }
@@ -145,6 +154,7 @@ public class BookService {
         dto.setPublisher(book.getPublisher());
         dto.setDescription(book.getDescription());
         dto.setTotalCopies(book.getTotalCopies());
+        dto.setImageUrl(book.getImageUrl());
         dto.setAvailableCopies(book.getAvailableCopies());
 
         // Convert associated Genres to GenreResponse DTOs for the response

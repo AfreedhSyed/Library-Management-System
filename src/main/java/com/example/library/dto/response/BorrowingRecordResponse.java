@@ -15,5 +15,6 @@ public class BorrowingRecordResponse {
     private Long bookId; // Expose book ID
     private LocalDate borrowDate;
     private LocalDate returnDate;
+    private LocalDate dueDate;
     private String status; // e.g., "BORROWED", "RETURNED", "OVERDUE"
 }
